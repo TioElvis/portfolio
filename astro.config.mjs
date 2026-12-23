@@ -1,12 +1,14 @@
 // @ts-check
 import { defineConfig, envField } from "astro/config";
 import react from "@astrojs/react";
+import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 
 const publicString = (optional = false) =>
   envField.string({ context: "server", access: "public", optional });
 
 export default defineConfig({
+  adapter: vercel(),
   integrations: [react()],
   i18n: {
     locales: ["en", "es", "it"],
