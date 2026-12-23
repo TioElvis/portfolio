@@ -1,0 +1,30 @@
+---
+
+import type { Locale } from "@/i18n/ui";
+import { UI } from "@/i18n/ui";
+import { formatDate } from "@/lib/format";
+import { getVideos } from "@/lib/youtube";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = UI[locale];
+const videos = await getVideos();
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+// Rendered for every visit: never cache it
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+{videos.length === 0 && <p class="text-muted-foreground">{t.noVideos}</p>}
+<ul class="grid gap-5 sm:grid-cols-3">
+  {videos.map((video) => (
+    <li>
+      <a href={`https://www.youtube.com/watch?v=${video.id}`} {...external} class="group grid gap-2">
+        <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" width="480" height="270" loading="lazy" class="aspect-video w-full rounded-xl bg-muted object-cover" />
+        <h3 class="leading-snug font-semibold wrap-anywhere group-hover:text-primary">{video.title}</h3>
+        <p class="font-mono text-xs text-primary"><time datetime={video.published}>{formatDate(locale, video.published)}</time></p>
+      </a>
+    </li>
+  ))}
+</ul>

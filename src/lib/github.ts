@@ -16,26 +16,25 @@ export const GITHUB_USER = new URL(GITHUB_URL).pathname.split("/").filter(Boolea
 // The profile README and this website are not projects to show
 const HIDDEN = [GITHUB_USER.toLowerCase(), "portfolio"];
 
-async function load(limit: number): Promise<Repository[]> {
+// Last successful answer of this server instance, used only when a request fails
+let lastGood: Repository[] = [];
+
+export async function getRepositories(limit = 3): Promise<Repository[]> {
   try {
     const response = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=30`, {
       headers: {
         Accept: "application/vnd.github+json",
         ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` }),
       },
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const repositories = (await response.json()) as Repository[];
-    return repositories
+    return (lastGood = repositories
       .filter((r) => !r.fork && !r.archived && !HIDDEN.includes(r.name.toLowerCase()))
-      .slice(0, limit);
+      .slice(0, limit));
   } catch (error) {
     console.warn(`[github] could not load repositories: ${error}`);
-    return [];
+    return lastGood;
   }
 }
-
-// One request per build, shared by the three languages
-let cache: Promise<Repository[]> | undefined;
-export const getRepositories = () => (cache ??= load(3));

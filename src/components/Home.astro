@@ -6,24 +6,21 @@ import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Layout from "@/layouts/Layout.astro";
+import Loading from "@/components/Loading.astro";
 import ProfileCard from "@/components/ProfileCard.astro";
+import Projects from "@/components/Projects.astro";
 import SectionTitle from "@/components/SectionTitle.astro";
 import Topbar from "@/components/Topbar.astro";
+import Videos from "@/components/Videos.astro";
 
 import { UI, type Locale } from "@/i18n/ui";
-import { getRepositories } from "@/lib/github";
 import { TECHNOLOGIES } from "@/lib/technologies";
-import { getVideos } from "@/lib/youtube";
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const t = UI[locale];
-const [repositories, videos] = await Promise.all([getRepositories(), getVideos()]);
-
-const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const formatDate = (date: string) => format.format(new Date(date));
 
 const schools = [
   { name: "42 Roma", url: "https://www.42roma.it/", text: t.school42 },
@@ -66,43 +63,17 @@ const outline = cn(buttonVariants({ variant: "outline" }), "h-12 w-fit rounded-l
 
       <section id="projects" class="grid gap-7">
         <SectionTitle first={t.projects[0]!} second={t.projects[1]!} />
-        {repositories.length === 0 && <p class="text-muted-foreground">{t.noProjects}</p>}
-        <ul>
-          {repositories.map((repository, index) => (
-            <li>
-              <a href={repository.html_url} {...external} class={row}>
-                <span class="grid size-18 shrink-0 place-items-center rounded-xl bg-muted font-mono text-lg font-bold text-primary">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div class="min-w-0 flex-1 wrap-anywhere">
-                  <h3 class="text-xl font-semibold">{repository.name}</h3>
-                  {repository.description && <p class="text-sm text-muted-foreground">{repository.description}</p>}
-                  <p class="font-mono text-xs text-primary">
-                    {repository.language && `${repository.language} · `}★ {repository.stargazers_count} · <time datetime={repository.pushed_at}>{formatDate(repository.pushed_at)}</time>
-                  </p>
-                </div>
-                <IconArrowUpRight className={arrow} size={20} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Projects locale={locale} server:defer>
+          <Loading slot="fallback" />
+        </Projects>
         <a href={`${GITHUB_URL}?tab=repositories`} {...external} class={outline}>{t.allProjects}</a>
       </section>
 
       <section id="videos" class="grid gap-7">
         <SectionTitle first={t.videos[0]!} second={t.videos[1]!} />
-        {videos.length === 0 && <p class="text-muted-foreground">{t.noVideos}</p>}
-        <ul class="grid gap-5 sm:grid-cols-3">
-          {videos.map((video) => (
-            <li>
-              <a href={`https://www.youtube.com/watch?v=${video.id}`} {...external} class="group grid gap-2">
-                <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" width="480" height="270" loading="lazy" class="aspect-video w-full rounded-xl bg-muted object-cover" />
-                <h3 class="leading-snug font-semibold wrap-anywhere group-hover:text-primary">{video.title}</h3>
-                <p class="font-mono text-xs text-primary"><time datetime={video.published}>{formatDate(video.published)}</time></p>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Videos locale={locale} server:defer>
+          <Loading slot="fallback" />
+        </Videos>
         <a href={YOUTUBE_URL} {...external} class={outline}>{t.channel}</a>
       </section>
 

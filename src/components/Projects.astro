@@ -1,0 +1,41 @@
+---
+import { IconArrowUpRight } from "@tabler/icons-react";
+
+import type { Locale } from "@/i18n/ui";
+import { UI } from "@/i18n/ui";
+import { formatDate } from "@/lib/format";
+import { getRepositories } from "@/lib/github";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = UI[locale];
+const repositories = await getRepositories();
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const row = "flex items-center gap-5 rounded-xl p-4 transition-colors hover:bg-card";
+const arrow = "shrink-0 self-start text-primary";
+
+// Rendered for every visit: never cache it
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+{repositories.length === 0 && <p class="text-muted-foreground">{t.noProjects}</p>}
+<ul>
+  {repositories.map((repository, index) => (
+    <li>
+      <a href={repository.html_url} {...external} class={row}>
+        <span class="grid size-18 shrink-0 place-items-center rounded-xl bg-muted font-mono text-lg font-bold text-primary">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <div class="min-w-0 flex-1 wrap-anywhere">
+          <h3 class="text-xl font-semibold">{repository.name}</h3>
+          {repository.description && <p class="text-sm text-muted-foreground">{repository.description}</p>}
+          <p class="font-mono text-xs text-primary">
+            {repository.language && `${repository.language} · `}★ {repository.stargazers_count} · <time datetime={repository.pushed_at}>{formatDate(locale, repository.pushed_at)}</time>
+          </p>
+        </div>
+        <IconArrowUpRight className={arrow} size={20} aria-hidden="true" />
+      </a>
+    </li>
+  ))}
+</ul>
