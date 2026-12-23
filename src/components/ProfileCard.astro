@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import { IconBrandGithub, IconBrandLinkedin, IconBrandYoutube } from "@tabler/icons-react";
+import { GITHUB_URL, LINKEDIN_URL, YOUTUBE_URL } from "astro:env/server";
+import photo from "@/assets/evera.png";
+
+interface Props {
+  bio: string;
+}
+const { bio } = Astro.props;
+
+const socials = [
+  { name: "GitHub", href: GITHUB_URL, Icon: IconBrandGithub },
+  { name: "LinkedIn", href: LINKEDIN_URL, Icon: IconBrandLinkedin },
+  { name: "YouTube", href: YOUTUBE_URL, Icon: IconBrandYoutube },
+];
+
+// The eight stars of the flag, on an arc above the head
+const stars = Array.from({ length: 8 }, (_, i) => {
+  const angle = ((-146 + i * 16) * Math.PI) / 180;
+  const cx = 50 + 46 * Math.cos(angle);
+  const cy = 54 + 46 * Math.sin(angle);
+  return Array.from({ length: 10 }, (_, p) => {
+    const a = ((-90 + p * 36) * Math.PI) / 180;
+    const r = p % 2 === 0 ? 3.4 : 1.4;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+});
+---
+<aside class="mx-auto grid w-full max-w-88 justify-items-center gap-4 rounded-2xl bg-white px-7 py-8 text-center text-primary-foreground lg:sticky lg:top-28">
+  <div class="relative aspect-6/7 w-full overflow-hidden rounded-xl bg-secondary">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMin meet" class="absolute inset-0 size-full fill-white" aria-hidden="true">
+      {stars.map((points) => <polygon points={points} />)}
+    </svg>
+    <Image src={photo} alt="Elvis Vera" widths={[320, 640]} sizes="320px" loading="eager" class="relative size-full object-cover object-[50%_55%]" />
+  </div>
+  <div class="flag" aria-hidden="true"></div>
+  <p class="text-3xl font-bold tracking-tight">Elvis Vera</p>
+  <p class="rounded-full bg-primary px-3 py-0.5 font-mono text-xs font-bold">$ TioElvis</p>
+  <p class="text-paper-muted">{bio}</p>
+  <ul class="flex gap-2">
+    {socials.map(({ name, href, Icon }) => (
+      <li>
+        <a href={href} target="_blank" rel="noopener noreferrer me" aria-label={name} title={name} class="grid size-11 place-items-center rounded-xl text-secondary transition-colors hover:bg-neutral-100">
+          <Icon size={24} aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>

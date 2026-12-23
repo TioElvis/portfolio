@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Venezuelan flag colors on a deep navy background, mapped to shadcn tokens */
+:root {
+  --background: #070d1f;
+  --foreground: #ffffff;
+  --card: #0f1830;
+  --card-foreground: #ffffff;
+  --muted: #18234a;
+  --muted-foreground: #b4bddb;
+  --border: #273358;
+  --input: #7380ad;
+  --ring: #ffcc00;
+  --primary: #ffcc00;
+  --primary-foreground: #070d1f;
+  --secondary: #00247d;
+  --secondary-foreground: #ffffff;
+  --destructive: #ff8a80;
+  --flag-red: #cf142b;
+  --title-dim: #6473a6;
+  --paper-muted: #4d5670;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-flag-red: var(--flag-red);
+  --color-title-dim: var(--title-dim);
+  --color-paper-muted: var(--paper-muted);
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  section[id] {
+    @apply scroll-mt-28;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-ring;
+  }
+}
+
+@utility flag {
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(var(--primary) 33.3%, var(--secondary) 33.3% 66.6%, var(--flag-red) 66.6%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

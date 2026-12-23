@@ -1,0 +1,11 @@
+---
+interface Props {
+  first: string;
+  second: string;
+  as?: "h1" | "h2";
+}
+const { first, second, as: Tag = "h2" } = Astro.props;
+---
+<Tag class="text-[clamp(2.4rem,8.5vw,5.25rem)] leading-none font-bold tracking-tight uppercase wrap-anywhere">
+  {first}{" "}<span class="block text-title-dim">{second}</span>
+</Tag>

@@ -1,0 +1,92 @@
+---
+import { IconBriefcase, IconFolder, IconHome, IconPlayerPlay, IconTerminal2, IconWorld, IconX } from "@tabler/icons-react";
+import { LOCALE_NAMES, LOCALES, localePath, UI, type Locale } from "@/i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = UI[locale];
+const items = [
+  { id: "home", Icon: IconHome, label: t.nav.home },
+  { id: "projects", Icon: IconFolder, label: t.nav.projects },
+  { id: "videos", Icon: IconPlayerPlay, label: t.nav.videos },
+  { id: "story", Icon: IconBriefcase, label: t.nav.story },
+  { id: "tech", Icon: IconTerminal2, label: t.nav.tech },
+];
+const dock = "flex gap-1 rounded-2xl border border-border bg-card/85 p-1 backdrop-blur-md";
+const item = "grid h-11 min-w-11 place-items-center rounded-xl transition-colors";
+---
+<header class="sticky top-4 z-10 flex flex-wrap justify-center gap-2 px-4 pt-2">
+  <nav aria-label="Main" class={dock}>
+    {items.map(({ id, Icon, label }) => (
+      <a href={`#${id}`} aria-label={label} title={label} class={`${item} text-muted-foreground hover:bg-muted hover:text-foreground`}>
+        <Icon size={20} aria-hidden="true" />
+      </a>
+    ))}
+  </nav>
+  <nav aria-label="Language" class={`${dock} max-sm:hidden`}>
+    {LOCALES.map((option) => (
+      <a
+        href={localePath(option)}
+        lang={option}
+        hreflang={option}
+        title={LOCALE_NAMES[option]}
+        aria-current={option === locale ? "true" : undefined}
+        class={`${item} font-mono text-xs font-bold uppercase text-muted-foreground hover:bg-muted hover:text-foreground aria-current:bg-primary aria-current:text-primary-foreground`}>
+        {option}
+      </a>
+    ))}
+  </nav>
+  <div class={`${dock} sm:hidden`}>
+    <button
+      type="button"
+      data-language-open
+      aria-haspopup="dialog"
+      aria-label={`${t.chooseLanguage} (${LOCALE_NAMES[locale]})`}
+      class={`${item} grid-flow-col gap-1.5 px-2.5 font-mono text-xs font-bold uppercase text-muted-foreground hover:bg-muted hover:text-foreground`}>
+      <IconWorld size={20} aria-hidden="true" />
+      {locale}
+    </button>
+  </div>
+</header>
+
+<dialog
+  data-language-dialog
+  aria-labelledby="language-title"
+  class="m-auto w-[min(20rem,calc(100%-2rem))] rounded-2xl border border-border bg-card p-4 text-card-foreground backdrop:bg-black/70 backdrop:backdrop-blur-sm">
+  <div class="flex items-center justify-between gap-2 pb-3">
+    <h2 id="language-title" class="text-lg font-semibold">{t.chooseLanguage}</h2>
+    <form method="dialog">
+      <button aria-label={t.close} class={`${item} text-muted-foreground hover:bg-muted hover:text-foreground`}>
+        <IconX size={20} aria-hidden="true" />
+      </button>
+    </form>
+  </div>
+  <ul class="grid gap-2">
+    {LOCALES.map((option) => (
+      <li>
+        <a
+          href={localePath(option)}
+          lang={option}
+          hreflang={option}
+          aria-current={option === locale ? "true" : undefined}
+          class="flex h-12 items-center rounded-xl px-4 font-medium hover:bg-muted aria-current:bg-primary aria-current:text-primary-foreground">
+          {LOCALE_NAMES[option]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-language-dialog]");
+  document.querySelector("[data-language-open]")?.addEventListener("click", () => dialog?.showModal());
+  // A click on the backdrop targets the dialog element itself
+  dialog?.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside) dialog.close();
+  });
+</script>

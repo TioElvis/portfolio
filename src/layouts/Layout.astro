@@ -1,0 +1,35 @@
+---
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "@/styles/global.css";
+import { LOCALES, localePath, type Locale } from "@/i18n/ui";
+
+interface Props {
+  locale: Locale;
+  description: string;
+}
+const { locale, description } = Astro.props;
+const title = "Elvis Vera (TioElvis) · Software Engineer";
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070d1f" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="profile" />
+    {LOCALES.map((option) => <link rel="alternate" hreflang={option} href={localePath(option)} />)}
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

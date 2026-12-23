@@ -1,0 +1,149 @@
+---
+import { IconArrowUpRight, IconServer, IconShield } from "@tabler/icons-react";
+import { GITHUB_URL, YOUTUBE_URL } from "astro:env/server";
+
+import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import Layout from "@/layouts/Layout.astro";
+import ProfileCard from "@/components/ProfileCard.astro";
+import SectionTitle from "@/components/SectionTitle.astro";
+import Topbar from "@/components/Topbar.astro";
+
+import { UI, type Locale } from "@/i18n/ui";
+import { getRepositories } from "@/lib/github";
+import { TECHNOLOGIES } from "@/lib/technologies";
+import { getVideos } from "@/lib/youtube";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = UI[locale];
+const [repositories, videos] = await Promise.all([getRepositories(), getVideos()]);
+
+const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const formatDate = (date: string) => format.format(new Date(date));
+
+const schools = [
+  { name: "42 Roma", url: "https://www.42roma.it/", text: t.school42 },
+  { name: "ITS Lazio Digital · Cybersecurity Expert", url: "https://www.laziodigital.it/", text: t.schoolIts },
+];
+
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const row = "flex items-center gap-5 rounded-xl p-4 transition-colors hover:bg-card";
+const arrow = "shrink-0 self-start text-primary";
+const outline = cn(buttonVariants({ variant: "outline" }), "h-12 w-fit rounded-lg border-input px-6 font-semibold hover:border-primary hover:text-primary");
+---
+<Layout locale={locale} description={t.description}>
+  <div class="flag" aria-hidden="true"></div>
+  <Topbar locale={locale} />
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-12 lg:grid-cols-[21rem_1fr] lg:items-start lg:gap-20">
+    <ProfileCard bio={t.bio} />
+
+    <main class="grid min-w-0 gap-24">
+      <section id="home" class="grid gap-7">
+        <SectionTitle as="h1" first="Software" second="Engineer" />
+        <p class="max-w-lg text-muted-foreground">{t.lead}</p>
+        <ul class="grid gap-5 sm:grid-cols-2">
+          {[
+            { text: "NestJS, Next.js, Supabase", Icon: IconServer, color: "bg-secondary ring-1 ring-input" },
+            { text: t.security, Icon: IconShield, color: "bg-flag-red ring-0" },
+          ].map(({ text, Icon, color }) => (
+            <li>
+              <a href="#tech" class="block h-full rounded-xl transition-transform motion-safe:hover:-translate-y-1">
+                <Card className={`min-h-56 h-full justify-between gap-4 p-7 text-white ${color}`}>
+                  <Icon size={36} aria-hidden="true" />
+                  <p class="mt-auto text-xl leading-snug font-semibold uppercase">{text}</p>
+                  <IconArrowUpRight className="self-end" size={24} aria-hidden="true" />
+                </Card>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="projects" class="grid gap-7">
+        <SectionTitle first={t.projects[0]!} second={t.projects[1]!} />
+        {repositories.length === 0 && <p class="text-muted-foreground">{t.noProjects}</p>}
+        <ul>
+          {repositories.map((repository, index) => (
+            <li>
+              <a href={repository.html_url} {...external} class={row}>
+                <span class="grid size-18 shrink-0 place-items-center rounded-xl bg-muted font-mono text-lg font-bold text-primary">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div class="min-w-0 flex-1 wrap-anywhere">
+                  <h3 class="text-xl font-semibold">{repository.name}</h3>
+                  {repository.description && <p class="text-sm text-muted-foreground">{repository.description}</p>}
+                  <p class="font-mono text-xs text-primary">
+                    {repository.language && `${repository.language} · `}★ {repository.stargazers_count} · <time datetime={repository.pushed_at}>{formatDate(repository.pushed_at)}</time>
+                  </p>
+                </div>
+                <IconArrowUpRight className={arrow} size={20} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={`${GITHUB_URL}?tab=repositories`} {...external} class={outline}>{t.allProjects}</a>
+      </section>
+
+      <section id="videos" class="grid gap-7">
+        <SectionTitle first={t.videos[0]!} second={t.videos[1]!} />
+        {videos.length === 0 && <p class="text-muted-foreground">{t.noVideos}</p>}
+        <ul class="grid gap-5 sm:grid-cols-3">
+          {videos.map((video) => (
+            <li>
+              <a href={`https://www.youtube.com/watch?v=${video.id}`} {...external} class="group grid gap-2">
+                <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" width="480" height="270" loading="lazy" class="aspect-video w-full rounded-xl bg-muted object-cover" />
+                <h3 class="leading-snug font-semibold wrap-anywhere group-hover:text-primary">{video.title}</h3>
+                <p class="font-mono text-xs text-primary"><time datetime={video.published}>{formatDate(video.published)}</time></p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={YOUTUBE_URL} {...external} class={outline}>{t.channel}</a>
+      </section>
+
+      <section id="story" class="grid gap-7">
+        <SectionTitle first={t.story[0]!} second={t.story[1]!} />
+        <ul class="grid gap-2">
+          {schools.map((school) => (
+            <li>
+              <a href={school.url} {...external} class={row}>
+                <div class="flex-1">
+                  <h3 class="text-xl font-semibold">{school.name}</h3>
+                  <p class="text-sm text-muted-foreground">{school.text}</p>
+                </div>
+                <IconArrowUpRight className={arrow} size={20} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="tech" class="grid gap-7">
+        <SectionTitle first={t.tech[0]!} second={t.tech[1]!} />
+        <ul class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {TECHNOLOGIES.map(({ icon, color, docs }) => (
+            <li>
+              <a href={docs} {...external} class="flex items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-card">
+                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-white">
+                  <svg viewBox="0 0 24 24" class="size-7" fill={color} aria-hidden="true"><path d={icon.path} /></svg>
+                </span>
+                <span class="flex-1">
+                  {icon.title}
+                  <span class="block text-sm text-muted-foreground">{t.docs}</span>
+                </span>
+                <IconArrowUpRight className={arrow} size={18} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="px-4 py-8 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} Elvis Vera</footer>
+</Layout>

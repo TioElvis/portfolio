@@ -1,0 +1,17 @@
+---
+import Home from "@/components/Home.astro";
+import { LOCALES, type Locale } from "@/i18n/ui";
+
+// "/" is English; "/es/" and "/it/" are the other languages
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({
+    params: { locale: locale === "en" ? undefined : locale },
+    props: { locale },
+  }));
+}
+
+interface Props {
+  locale: Locale;
+}
+---
+<Home locale={Astro.props.locale} />
